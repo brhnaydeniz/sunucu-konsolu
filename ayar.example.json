@@ -1,0 +1,34 @@
+{
+  "Sunucu": "203.0.113.10",
+  "YedekSunucu": "192.0.2.20",
+  "Kullanici": "root",
+  "PanelUzak": 8080,
+  "PanelYerel": 18080,
+  "NetdataPort": 19999,
+  "PanelAdi": "Yönetim Paneli",
+  "AnaEtiket": "Ana sunucu",
+  "AnaAltEtiket": "",
+  "YedekEtiket": "Yedek sunucu",
+  "YedekAltEtiket": "",
+  "AnahtarOneki": "",
+  "SshAnahtari": "",
+  "Siteler": [
+    { "Ad": "ornek.com", "Adres": "https://ornek.com/" },
+    { "Ad": "api.ornek.com", "Adres": "https://api.ornek.com/saglik" }
+  ],
+  "Komutlar": {
+    "Durum": "/usr/local/sbin/konsol-durum",
+    "YedekDurum": "/usr/local/sbin/konsol-durum --yedek",
+    "Esitle": "systemctl start --no-block esitle.service",
+    "DevralKuru": "/usr/local/sbin/devral --kuru",
+    "Devral": "/usr/local/sbin/devral --evet",
+    "GeriKuru": "/usr/local/sbin/geri-al --kuru",
+    "Geri": "/usr/local/sbin/geri-al --evet"
+  },
+  "Urunler": [
+    { "Kod": "masaustu", "Ad": "Masaüstü", "Klasor": "C:\\Derleme\\masaustu\\cikti" }
+  ],
+  "ImzaBetigi": "",
+  "PaketKlasoru": "",
+  "ImzaAnahtari": ""
+}

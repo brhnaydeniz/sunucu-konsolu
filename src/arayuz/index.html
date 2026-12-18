@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Sunucu Konsolu</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="arkaplan"><i class="leke l1"></i><i class="leke l2"></i><i class="leke l3"></i><i class="izgara"></i></div>
+
+<aside class="yan">
+  <div class="logo">
+    <div class="logo-isaret"><svg viewBox="0 0 40 40"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><rect x="2" y="2" width="36" height="36" rx="11" fill="url(#lg)"/><g fill="none" stroke="#0b1020" stroke-width="2.6" stroke-linecap="round"><rect x="11" y="11" width="18" height="7.5" rx="2.2"/><rect x="11" y="21.5" width="18" height="7.5" rx="2.2"/></g><circle cx="15" cy="14.75" r="1.4" fill="#0b1020"/><circle cx="15" cy="25.25" r="1.4" fill="#0b1020"/></svg><span class="yorunge"></span></div>
+    <div><b>Sunucu</b><small>Konsolu</small></div>
+  </div>
+  <nav id="menu">
+    <span class="secici" id="secici"></span>
+  </nav>
+  <div class="yan-alt">
+    <div class="baglanti-hap" id="baglantiHap"><span class="nokta"></span><span class="metin">Bağlı değil</span></div>
+    <div class="makine" id="makine"></div>
+  </div>
+</aside>
+
+<main>
+  <header class="ust">
+    <div>
+      <h1 id="baslik">Genel Bakış</h1>
+      <p id="altBaslik"></p>
+    </div>
+    <div class="ust-sag">
+      <div class="saat" id="saat"></div>
+      <button class="dugme hayalet ikonlu" id="kilitDugme" title="Bellekteki SSH parolasını unut" hidden></button>
+    </div>
+  </header>
+  <section id="sayfalar"></section>
+</main>
+
+<div class="is-cekmece" id="isCekmece" aria-hidden="true"></div>
+<div class="is-cip" id="isCip" hidden></div>
+<div class="modal-zemin" id="modalZemin"></div>
+<div class="bildirimler" id="bildirimler"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
