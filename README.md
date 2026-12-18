@@ -1,6 +1,6 @@
 # Sunucu Konsolu
 
-Sunucularımı tek ekrandan izleyip yönetmek için bir araca ihtiyacım vardı
+Sunucularımı tek ekrandan izleyip yönetmek için bir araca ihtiyacım vardı.
 Ortamınız benzerse **Ayarlar** sayfasından kendi sunucularınızı tanımlayıp siz de kullanabilirsiniz;
 koda hiçbir sunucu adresi, alan adı ya da komut gömülü değildir.
 
