@@ -5,10 +5,7 @@ using System.Text;
 
 namespace SunucuKonsol;
 
-/// <summary>
-/// --selftest: arayüzsüz otomatik testler. Gerçek OpenSSH (ssh-keygen) ve sahte bir imza betiğiyle çalışır; GEÇİCİ anahtarlar kullanır,
-/// sunucuya, gerçek SSH anahtarına ve gerçek imza betiğine DOKUNMAZ. Çıkış kodu = başarısız test sayısı.
-/// </summary>
+// --selftest: arayüzsüz testler. geçici anahtarlar kullanır, sunucuya ve gerçek anahtarlara dokunmaz
 public static class SelfTest
 {
     private static int _gecen, _kalan;
@@ -104,7 +101,7 @@ public static class SelfTest
         })
         {
             var x = Gecerli(); bozuk(x);
-            Kontrol($"ayar doğrulama: reddedilir – {ad}", x.Dogrula() != null);
+            Kontrol($"ayar doğrulama: reddedilir - {ad}", x.Dogrula() != null);
         }
         var t = new Ayar { Sunucu = "  a.com ", Siteler = { new Site(), new Site { Ad = " s ", Adres = " https://s/ " } }, Komutlar = new Komutlar { Durum = " d " } };
         t.Temizle();
@@ -155,7 +152,7 @@ public static class SelfTest
         var (bos, _) = Calistir(exe, new[] { "--askpass" }, new Dictionary<string, string?> { [Ssh.ParolaDegiskeni] = "" });
         Kontrol("askpass modu: parola yoksa hata kodu (boş parola vermez)", bos != 0);
 
-        // GERÇEK OpenSSH: parolalı geçici anahtar, ssh-keygen -y parolayı SSH_ASKPASS ile ister
+        // gerçek openssh ile: parolalı geçici anahtar, ssh-keygen -y parolayı askpass ile istiyor
         if (!File.Exists(Ssh.KeygenYolu)) { Kontrol("OpenSSH ssh-keygen bulundu", false, Ssh.KeygenYolu); return; }
         var anahtar = Path.Combine(gecici, "konsol_test");
         var (k0, c0) = Calistir(Ssh.KeygenYolu, new[] { "-t", "ed25519", "-N", "dogru-parola-123", "-f", anahtar, "-q", "-C", "selftest" });

@@ -7,16 +7,11 @@ using System.Text.RegularExpressions;
 
 namespace SunucuKonsol;
 
-/// <summary>Bir izlenen site (Genel Bakış'ta HTTP yanıt süresi gösterilir).</summary>
 public sealed class Site { public string Ad { get; set; } = ""; public string Adres { get; set; } = ""; }
 
-/// <summary>Sürüm Yayınla sayfasındaki bir ürün: kodu, görünen adı ve kurulum paketlerinin klasörü.</summary>
 public sealed class Urun { public string Kod { get; set; } = ""; public string Ad { get; set; } = ""; public string Klasor { get; set; } = ""; }
 
-/// <summary>
-/// Sunucularda çalıştırılacak SABİT komutlar. Yalnız bu yerel ayar dosyasından gelir; arayüzden gelen hiçbir değer
-/// komut satırına girmez. Boş bırakılan komutun düğmesi gizlenir. Çıktı biçimi: ornekler/konsol-durum.sh.
-/// </summary>
+// sunucuda çalışacak komutlar. sadece ayardan gelir, arayüzden gelen metin komuta girmez
 public sealed class Komutlar
 {
     public string Durum { get; set; } = "";          // ana sunucu: tek satır JSON
@@ -28,11 +23,10 @@ public sealed class Komutlar
     public string Geri { get; set; } = "";           // ana sunucuda: canlı hizmeti geri al
 }
 
-/// <summary>Kalıcı ayarlar (%APPDATA%\SunucuKonsol\ayar.json). Parola ve anahtar içeriği ASLA burada tutulmaz.</summary>
+// %APPDATA%\SunucuKonsol\ayar.json (parola burada tutulmuyor)
 public sealed class Ayar
 {
     public string Sunucu { get; set; } = "";
-    /// <summary>Yedek sunucu (isteğe bağlı); boşsa yedek bölümleri "tanımlı değil" gösterir.</summary>
     public string YedekSunucu { get; set; } = "";
     public string Kullanici { get; set; } = "root";
     public int PanelUzak { get; set; } = 8080;
@@ -43,22 +37,17 @@ public sealed class Ayar
     public string AnaAltEtiket { get; set; } = "";
     public string YedekEtiket { get; set; } = "Yedek sunucu";
     public string YedekAltEtiket { get; set; } = "";
-    /// <summary>~\.ssh içinde listelenecek anahtarların ad öneki (boşsa .pub eşi olan tüm özel anahtarlar).</summary>
     public string AnahtarOneki { get; set; } = "";
     public string SshAnahtari { get; set; } = "";
     public List<Site> Siteler { get; set; } = new();
     public Komutlar Komutlar { get; set; } = new();
     public List<Urun> Urunler { get; set; } = new();
-    /// <summary>Sürüm imzalama/gönderme betiği (.mjs/.js → Node ile, diğerleri doğrudan çalışır). Boşsa Sürüm Yayınla kapalı.</summary>
+    // .mjs/.js ise node ile çalıştırılıyor
     public string ImzaBetigi { get; set; } = "";
     public string PaketKlasoru { get; set; } = "";
     public string ImzaAnahtari { get; set; } = "";
 
-    /// <summary>
-    /// Ayarlar sayfasından gelen değerleri denetler; ilk hatanın açıklamasını, sorun yoksa null döner.
-    /// Komutlar kullanıcının kendi yazdığı sabit metinlerdir; yine de satır sonu ve denetim karakteri kabul edilmez
-    /// (tek bir SSH komut satırına gider).
-    /// </summary>
+    // hata varsa mesajı döner. komutlarda satır sonu olmamalı, tek ssh satırına gidiyor
     public string? Dogrula()
     {
         static bool Adres(string s) => Regex.IsMatch(s, @"^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$") || Regex.IsMatch(s, @"^[0-9A-Fa-f:]{2,39}$");
@@ -73,7 +62,7 @@ public sealed class Ayar
             if (x.Ad.Trim().Length == 0) return "Her sitenin bir adı olmalı.";
             if (!Uri.TryCreate(x.Adres, UriKind.Absolute, out var u) || (u.Scheme != "https" && u.Scheme != "http")) return $"\"{x.Ad}\" sitesinin adresi http:// ya da https:// ile başlamalı.";
         }
-        foreach (var (ad, k) in new[] { ("Durum", Komutlar.Durum), ("Yedek durum", Komutlar.YedekDurum), ("Eşitle", Komutlar.Esitle), ("Devral – kuru", Komutlar.DevralKuru), ("Devral", Komutlar.Devral), ("Geri – kuru", Komutlar.GeriKuru), ("Geri", Komutlar.Geri) })
+        foreach (var (ad, k) in new[] { ("Durum", Komutlar.Durum), ("Yedek durum", Komutlar.YedekDurum), ("Eşitle", Komutlar.Esitle), ("Devral - kuru", Komutlar.DevralKuru), ("Devral", Komutlar.Devral), ("Geri - kuru", Komutlar.GeriKuru), ("Geri", Komutlar.Geri) })
             if (k.Any(char.IsControl)) return $"\"{ad}\" komutu tek satır olmalı.";
         var kodlar = new HashSet<string>();
         foreach (var u in Urunler)
@@ -86,7 +75,6 @@ public sealed class Ayar
         return null;
     }
 
-    /// <summary>Boşlukları kırpar, boş satırları atar.</summary>
     public void Temizle()
     {
         Sunucu = Sunucu.Trim(); YedekSunucu = YedekSunucu.Trim(); Kullanici = Kullanici.Trim(); AnahtarOneki = AnahtarOneki.Trim();
@@ -118,18 +106,17 @@ public sealed class Ayar
     }
 }
 
-/// <summary>SSH yardımcıları: argüman kurma, anahtar listeleme, parola için SSH_ASKPASS ortamı. Parola komut satırına ASLA yazılmaz.</summary>
 public static class Ssh
 {
     public const string ParolaDegiskeni = "KONSOL_PAROLA";
-    /// <summary>OpenSSH yardımcıyı `program.exe "<soru metni>"` diye çağırır (ilk argüman bir bayrak değildir); bu değişken yardımcı modunu belirler.</summary>
+    // ssh, askpass programını exe "soru metni" diye çağırıyor; modu bu değişkenden anlıyoruz
     public const string AskpassIsareti = "KONSOL_ASKPASS";
 
     public static string SshYolu => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System32", "OpenSSH", "ssh.exe");
     public static string KeygenYolu => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System32", "OpenSSH", "ssh-keygen.exe");
     public static string SshKlasoru => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".ssh");
 
-    /// <summary>~\.ssh içindeki ÖZEL anahtar dosyaları: ad önekiyle başlayan ve yanında .pub eşi olanlar (.pub'ın kendisi değil).</summary>
+    // .pub eşi olan özel anahtarlar
     public static List<string> AnahtarlariListele(string? klasor = null, string onek = "")
     {
         klasor ??= SshKlasoru;
@@ -140,7 +127,7 @@ public static class Ssh
             .ToList();
     }
 
-    /// <summary>Panel ve Netdata için TEK tünel (tek parola sorusu): iki -L yönlendirmesi.</summary>
+    // panel ve netdata aynı tünelde, parola bir kere sorulsun
     public static List<string> TunelArgumanlari(Ayar a)
     {
         return new List<string>
@@ -155,7 +142,6 @@ public static class Ssh
         };
     }
 
-    /// <summary>Alt sürecin ortamını SSH_ASKPASS ile hazırlar: ssh parolayı sormak yerine bu programın --askpass modunu çağırır.</summary>
     public static void AskpassOrtami(IDictionary<string, string?> ortam, string askpassYolu, string parola)
     {
         ortam["SSH_ASKPASS"] = askpassYolu;
@@ -165,9 +151,7 @@ public static class Ssh
         ortam[ParolaDegiskeni] = parola;
     }
 
-    /// <summary>
-    /// Sunucuya göndermeden ÖNCE SSH girişini dener (tünelle aynı seçenekler); nedeni açık bir iletiyle söyler.
-    /// </summary>
+    // göndermeden önce girişi dene, hata olursa nedenini söyle
     public static async Task<(bool Ok, string Mesaj)> OnKontrolAsync(Ayar a, string? parola, string? sshYolu = null, int zamanAsimiSn = 25)
     {
         var bilgi = new ProcessStartInfo(sshYolu ?? SshYolu)
@@ -229,10 +213,7 @@ public static class Ssh
         catch { return false; }
     }
 
-    /// <summary>
-    /// SSH_ASKPASS için çalıştırılabilir yol (boşluk İÇERMEMELİ). Program yolu boşluksuzsa kendisi kullanılır; boşluklu bir klasördeyse
-    /// boşluksuz bir klasöre kopyalanır (tek dosyalık yayında yalnız exe, geliştirme derlemesinde exe + yanındaki dosyalar).
-    /// </summary>
+    // SSH_ASKPASS yolunda boşluk olunca ssh çalıştıramıyor, o durumda exe boşluksuz bir klasöre kopyalanıyor
     public static string AskpassKopyasiHazirla()
     {
         var kendisi = Environment.ProcessPath!;
@@ -261,7 +242,7 @@ public static class Ssh
         return File.Exists(exe) ? exe : kendisi;
     }
 
-    /// <summary>--askpass modu: ssh'ın istediği parolayı ortam değişkeninden standart çıktıya yazar.</summary>
+    // --askpass: parolayı ortam değişkeninden alıp stdout'a yazar
     public static int AskpassModu()
     {
         var parola = Environment.GetEnvironmentVariable(ParolaDegiskeni) ?? "";
@@ -273,7 +254,6 @@ public static class Ssh
     }
 }
 
-/// <summary>Arka planda çalışan SSH tüneli (ya da testte sahte bir süreç): başlat, durum, durdur.</summary>
 public sealed class Tunel : IDisposable
 {
     private Process? _surec;
@@ -319,9 +299,8 @@ public sealed class Tunel : IDisposable
     public void Dispose() => Durdur();
 }
 
-/// <summary>Sürüm yayınlama yardımcıları. İmza/gönderme işi ayardaki harici betiğe aittir; burası yalnız çağırır.
-/// Argümanlar: imzala|yayinla --anahtar --urun --surum --dosya [--zorunlu] [--asgari] [--not] [--sunucu kullanici@sunucu --ssh-anahtar];
-/// imza parolası KONSOL_IMZA_PAROLA ortam değişkeninde, SSH parolası (varsa) SSH_ASKPASS ortamıyla gelir. Çıkış kodu 0 = başarılı.</summary>
+// imza betiği: imzala|yayinla --anahtar --urun --surum --dosya [--zorunlu] [--asgari] [--not] [--sunucu --ssh-anahtar]
+// parola KONSOL_IMZA_PAROLA ortam değişkeninde gidiyor, çıkış kodu 0 = tamam
 public static class Yayin
 {
     private static readonly Regex SurumDeseni = new(@"(?<![\d.])v?(\d+)\.(\d+)\.(\d+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -347,10 +326,9 @@ public static class Yayin
         return enIyi;
     }
 
-    /// <summary>Exe'nin bulunduğu klasör (tek dosya yayında AppContext.BaseDirectory güvenilir değil).</summary>
+    // tek dosya yayında AppContext.BaseDirectory geçici klasörü gösterebiliyor
     public static string ExeKlasoru => Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
 
-    /// <summary>Taşınabilir paketteki Node.js (araclar/node/node.exe) varsa o, yoksa PATH'teki "node".</summary>
     public static string NodeYolu()
     {
         var yerel = Path.Combine(ExeKlasoru, "araclar", "node", "node.exe");
@@ -363,7 +341,6 @@ public static class Yayin
         return Convert.ToHexString(await SHA256.HashDataAsync(akis)).ToLowerInvariant();
     }
 
-    /// <summary>imzala ya da yayinla argümanları (betiğe geçen liste). Parola burada YOK (ortam değişkeniyle gider).</summary>
     public static List<string> BetikArgumanlari(bool sunucuyaGonder, Ayar a, string urun, string surum, string dosya, string not, bool zorunlu, string asgari)
     {
         var args = new List<string> { sunucuyaGonder ? "yayinla" : "imzala", "--anahtar", a.ImzaAnahtari, "--urun", urun, "--surum", surum, "--dosya", dosya };
@@ -378,7 +355,6 @@ public static class Yayin
         return args;
     }
 
-    /// <summary>Betiği çalıştırır; imza parolası ve (varsa) SSH parolası yalnız alt sürecin ortamına yazılır.</summary>
     public static async Task<int> BetikCalistirAsync(string betik, IEnumerable<string> betikArgumanlari, string imzaParolasi, string? sshParolasi, Action<string> satir, IDictionary<string, string?>? ekOrtam = null)
     {
         var node = betik.EndsWith(".mjs", StringComparison.OrdinalIgnoreCase) || betik.EndsWith(".js", StringComparison.OrdinalIgnoreCase);
@@ -418,9 +394,7 @@ public static class Yayin
     }
 }
 
-/// <summary>
-/// Uzak komut: Windows OpenSSH ile SABİT komut çalıştırır (kullanıcı girdisi komuta girmez). Parola yalnız SSH_ASKPASS ortamıyla.
-/// </summary>
+// ayardaki sabit komutu ssh ile çalıştırır. parola sadece askpass ortamıyla
 public static class Uzak
 {
     public static List<string> Argumanlar(string anahtar, string kullanici, string sunucu, string komut, int baglantiSn = 12) => new()
@@ -430,7 +404,7 @@ public static class Uzak
         $"{kullanici}@{sunucu}", komut,
     };
 
-    /// <summary>Komutu çalıştırır; her çıktı satırı <paramref name="satir"/>'a gider. Dönüş: çıkış kodu (-1 başlatılamadı, -2 zaman aşımı).</summary>
+    // dönüş: çıkış kodu, -1 başlatılamadı, -2 zaman aşımı
     public static async Task<int> CalistirAsync(string anahtar, string kullanici, string sunucu, string komut, string? parola,
         Action<string> satir, int zamanAsimiSn = 0, int baglantiSn = 12)
     {
@@ -466,7 +440,7 @@ public static class Uzak
         return surec.ExitCode;
     }
 
-    /// <summary>Komut çıktısındaki son JSON satırını ayrıştırır (öncesinde uyarı satırları olabilir).</summary>
+    // çıktıdaki son json satırı (öncesinde uyarı satırları olabiliyor)
     public static JsonElement? JsonBul(string metin)
     {
         foreach (var s in metin.Split('\n').Reverse())

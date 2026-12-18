@@ -3,7 +3,7 @@ using System.Text;
 
 namespace SunucuKonsol;
 
-/// <summary>--webtest: gömülü tarayıcıyı (WebView2) yerel sahte bir sunucuyla sınar; sonuç %TEMP%\\sunucu-konsolu-webtest.txt dosyasına yazılır.</summary>
+// --webtest: webview2 bileşenini yerel sahte sunucuyla dener
 internal static class WebTest
 {
     public static int Calistir()

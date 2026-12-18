@@ -4,7 +4,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 namespace SunucuKonsol;
 
-/// <summary>Tünel üzerinden açılan bir web sayfasını (yönetim paneli, Netdata) aynı pencerede gösterir; bileşen yoksa tarayıcıda açma önerir.</summary>
+// tünelden açılan sayfa (panel, netdata)
 internal sealed class WebSayfa : UserControl
 {
     private readonly Func<string> _adres;
@@ -58,7 +58,7 @@ internal sealed class WebSayfa : UserControl
                 await _web.EnsureCoreWebView2Async(ortam);
                 _web.CoreWebView2.Settings.AreDevToolsEnabled = false;
                 _web.CoreWebView2.Settings.IsStatusBarEnabled = false;
-                // Yalnız tünel adresi (localhost) yüklenir; başka siteye gidilmez, yeni pencere sistem tarayıcısında açılır
+                // sadece localhost yüklenir, yeni pencereler sistem tarayıcısında açılır
                 _web.CoreWebView2.NavigationStarting += (_, e) =>
                 {
                     if (!Uri.TryCreate(e.Uri, UriKind.Absolute, out var u) || (u.Host != "localhost" && u.Host != "127.0.0.1")) { e.Cancel = true; }
@@ -76,10 +76,8 @@ internal sealed class WebSayfa : UserControl
         finally { _hazirlaniyor = false; }
     }
 
-    /// <summary>Sınama için: gömülü sayfanın başlığı (yoksa null).</summary>
     internal string? BaslikOku() => _web?.CoreWebView2?.DocumentTitle;
 
-    /// <summary>Sınama için: sayfayı doğrudan bir adrese gezdirmeyi dener (yasaklı adres NavigationStarting'te iptal edilir).</summary>
     internal void GitDene(string adres) => _web?.CoreWebView2?.Navigate(adres);
 
     public void BaglantiKesildi() => Mesaj("Bağlantı kapalı. 'Bağlantı' sekmesinden yeniden bağlanın.");

@@ -8,11 +8,8 @@ using Microsoft.Web.WebView2.WinForms;
 
 namespace SunucuKonsol;
 
-/// <summary>
-/// Ana pencere: arayüz exe'ye gömülü HTML/CSS/JS (arayuz/), tek WebView2'de çalışır (https://konsol.yerel/).
-/// Bu sınıf yalnız KÖPRÜDÜR: arayüzden gelen istekleri (SSH tüneli, uzak komut, imza) izinli listeye göre yürütür.
-/// Uzak komutlar SABİT metinlerdir; arayüzden gelen hiçbir değer komut satırına girmez. Parolalar yalnız bellekte.
-/// </summary>
+// ana pencere. arayüz exe'ye gömülü html/js, bu sınıf sadece köprü:
+// istekleri izinli listeye göre yürütür, parolalar bellekte kalır
 internal sealed class KabukForm : Form
 {
     private const string Kok = "https://konsol.yerel/";
@@ -28,13 +25,13 @@ internal sealed class KabukForm : Form
     private bool _baglandiMi;
     private bool _isSuruyor;
 
-    /// <summary>İzinli uzak işler: ad → (yedek sunucuda mı, ayardaki SABİT komut, gereken onay kelimesi, başlık).</summary>
+    // izinli işler; onay kelimesi burada da kontrol ediliyor, js atlatılsa bile
     private (bool Yedek, string Komut, string? Onay, string Baslik)? IsBul(string ad) => ad switch
     {
         "esitle" => (true, _ayar.Komutlar.Esitle, null, "Şimdi eşitle"),
-        "devralKuru" => (true, _ayar.Komutlar.DevralKuru, null, "Devral – kuru deneme"),
+        "devralKuru" => (true, _ayar.Komutlar.DevralKuru, null, "Devral - kuru deneme"),
         "devral" => (true, _ayar.Komutlar.Devral, "DEVRAL", "Yedeğe geç (DEVRAL)"),
-        "geriKuru" => (false, _ayar.Komutlar.GeriKuru, null, "Geri dön – kuru deneme"),
+        "geriKuru" => (false, _ayar.Komutlar.GeriKuru, null, "Geri dön - kuru deneme"),
         "geri" => (false, _ayar.Komutlar.Geri, "GERI AL", "Ana sunucuya geri dön"),
         _ => null,
     };
@@ -60,7 +57,7 @@ internal sealed class KabukForm : Form
         Shown += async (_, _) => await ArayuzuBaslatAsync();
     }
 
-    // ------------------------------------------------------------------ WebView2 kabuğu
+    // --- WebView2 kabuğu
     private async Task ArayuzuBaslatAsync()
     {
         try
@@ -102,7 +99,6 @@ internal sealed class KabukForm : Form
             $"Content-Type: {tur}\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'");
     }
 
-    /// <summary>Arayüze olay gönderir (her iş parçacığından çağrılabilir).</summary>
     private void Olay(string tur, object veri)
     {
         if (IsDisposed) return;
@@ -164,7 +160,7 @@ internal sealed class KabukForm : Form
             _ayar.PanelAdi, _ayar.AnaEtiket, _ayar.AnaAltEtiket, _ayar.YedekEtiket, _ayar.YedekAltEtiket,
             Siteler = _ayar.Siteler.Select(x => x.Ad).ToList(),
             Urunler = _ayar.Urunler.Select(x => new { x.Kod, x.Ad }).ToList(),
-            // arayüze komut METNİ değil, yalnız tanımlı olup olmadığı gider
+            // arayüze komutun kendisi değil, sadece tanımlı olup olmadığı gidiyor
             Komutlar = new
             {
                 Durum = _ayar.Komutlar.Durum.Length > 0, YedekDurum = _ayar.Komutlar.YedekDurum.Length > 0 && _ayar.YedekSunucu.Length > 0,
@@ -182,7 +178,6 @@ internal sealed class KabukForm : Form
         kullanici = Environment.UserName,
     };
 
-    /// <summary>Ayarlar sayfasından gelen ayarı denetleyip kaydeder. Bağlantı ve SSH anahtarı seçimi korunur.</summary>
     private object AyarKaydet(JsonElement a)
     {
         if (!a.TryGetProperty("ayar", out var e) || e.ValueKind != JsonValueKind.Object) throw new InvalidOperationException("ayar eksik");
@@ -200,7 +195,6 @@ internal sealed class KabukForm : Form
         return Baslangic();
     }
 
-    /// <summary>Ayar dosyasını Not Defteri'nde açar (yoksa varsayılanlarla oluşturur).</summary>
     private void AyarDosyasiniAc()
     {
         if (!File.Exists(Ayar.VarsayilanYol)) _ayar.Kaydet();
@@ -213,7 +207,7 @@ internal sealed class KabukForm : Form
         Olay("parola", new { vardir = _sshParolasi != null });
     }
 
-    // ------------------------------------------------------------------ Bağlantı (SSH tüneli)
+    // --- Bağlantı (SSH tüneli)
     private (bool, string?) Baglan(JsonElement a)
     {
         if (_tunel.Calisiyor) return (true, null);
@@ -283,11 +277,10 @@ internal sealed class KabukForm : Form
         try { Clipboard.SetText(File.ReadAllText(yol + ".pub").Trim()); return true; } catch { return false; }
     }
 
-    // ------------------------------------------------------------------ Durum ve uzak işler
+    // --- Durum ve uzak işler
     private string? Parola(string? arayuzden) => string.IsNullOrEmpty(arayuzden) ? _sshParolasi : arayuzden;
 
-    /// <summary>Tek sunucunun durumu: arayüz iki sunucuyu ayrı sorar, hangisi önce gelirse hemen gösterir.
-    /// Yedek sunucu genelde yerel ağdadır: yanıt vermiyorsa 5 sn'de vazgeçilir.</summary>
+    // iki sunucu ayrı soruluyor, hangisi önce gelirse o görünür. yedek genelde yerel ağda, cevap yoksa 5 sn'de bırak
     private async Task<object> DurumTekAsync(bool yedek, string? parola)
     {
         if (_ayar.SshAnahtari.Length == 0 || !File.Exists(_ayar.SshAnahtari)) return new { veri = (object?)null, hata = "SSH anahtarı seçilmemiş (Bağlantı sayfası)." };
@@ -305,7 +298,7 @@ internal sealed class KabukForm : Form
     {
         var s = cikti.Trim();
         if (s.Contains("Permission denied")) return "Anahtar kabul edilmedi (parola ya da anahtar).";
-        if (kod == -2 || s.Contains("timed out")) return "Zaman aşımı – sunucuya ulaşılamıyor.";
+        if (kod == -2 || s.Contains("timed out")) return "Zaman aşımı - sunucuya ulaşılamıyor.";
         if (s.Contains("No route") || s.Contains("refused") || s.Contains("unreachable")) return "Sunucuya ulaşılamıyor.";
         return s.Length == 0 ? $"Ulaşılamıyor (kod {kod})." : (s.Length > 200 ? s[..200] + "…" : s);
     }
@@ -349,7 +342,7 @@ internal sealed class KabukForm : Form
         return new { isId, baslik = i.Baslik, hedef = i.Yedek ? _ayar.YedekEtiket : _ayar.AnaEtiket, sunucu };
     }
 
-    // ------------------------------------------------------------------ Gömülü sayfalar (yönetim paneli, Netdata)
+    // --- Gömülü sayfalar (yönetim paneli, Netdata)
     private WebSayfa? GomuluAcik() => _panel.Visible ? _panel : _sistem.Visible ? _sistem : null;
 
     private void GomuluGizle() { _panel.Visible = false; _sistem.Visible = false; }
@@ -375,7 +368,7 @@ internal sealed class KabukForm : Form
         try { Process.Start(new ProcessStartInfo(adres) { UseShellExecute = true }); } catch { }
     }
 
-    // ------------------------------------------------------------------ Sürüm yayınla
+    // --- Sürüm yayınla
     private string? UrunKlasoru(string urun) => _ayar.Urunler.FirstOrDefault(u => u.Kod == urun)?.Klasor is { Length: > 0 } k ? k : null;
 
     private object YayinUrun(string urun)
@@ -446,15 +439,15 @@ internal sealed class KabukForm : Form
                     if (!string.IsNullOrEmpty(sshParola)) BeginInvoke(() => ParolaAyarla(sshParola));
                 }
                 kod = await Yayin.BetikCalistirAsync(_ayar.ImzaBetigi, args, imzaParola, sshParola, Y);
-                Y(kod == 0 ? (gonder ? "TAMAM – imzalandı ve sunucuya gönderildi." : "TAMAM – imzalandı.") : $"HATA (çıkış kodu {kod}).");
+                Y(kod == 0 ? (gonder ? "TAMAM - imzalandı ve sunucuya gönderildi." : "TAMAM - imzalandı.") : $"HATA (çıkış kodu {kod}).");
             }
             catch (Exception ex) { Y("HATA: " + ex.Message); }
             finally { _isSuruyor = false; Olay("isBitti", new { isId, kod }); }
         });
-        return new { isId, baslik = gonder ? $"{urun} {surum} – imzala ve gönder" : $"{urun} {surum} – imzala", hedef = gonder ? _ayar.AnaEtiket : "Bu bilgisayar", sunucu = _ayar.Sunucu };
+        return new { isId, baslik = gonder ? $"{urun} {surum} - imzala ve gönder" : $"{urun} {surum} - imzala", hedef = gonder ? _ayar.AnaEtiket : "Bu bilgisayar", sunucu = _ayar.Sunucu };
     }
 
-    // ------------------------------------------------------------------ --uitest: arayüz + köprü + engeller (sunucuya bağlanmaz)
+    // --- --uitest: arayüz + köprü + engeller (sunucuya bağlanmaz)
     internal static int UiTest()
     {
         var rapor = new System.Text.StringBuilder(); var hata = 0;
@@ -463,7 +456,7 @@ internal sealed class KabukForm : Form
         var f = new KabukForm { Opacity = 0.02, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Left = 0, Top = 0 };
         async Task<string> Js(string ifade)
         {
-            var w = f._ui.CoreWebView2;
+            var w = f._ui.CoreWebView2!;
             await w.ExecuteScriptAsync("window.__t=undefined;Promise.resolve().then(()=>" + ifade + ").then(v=>window.__t=JSON.stringify(['ok',v]),e=>window.__t=JSON.stringify(['hata',e.message]))");
             for (var i = 0; i < 80; i++)
             {
@@ -526,7 +519,7 @@ internal sealed class KabukForm : Form
         return hata;
     }
 
-    // ------------------------------------------------------------------ Koyu pencere başlığı (Windows 11)
+    // --- Koyu pencere başlığı (Windows 11)
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
     private void KoyuBaslik()

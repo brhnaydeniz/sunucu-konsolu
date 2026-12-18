@@ -8,7 +8,7 @@ koda hiçbir sunucu adresi, alan adı ya da komut gömülü değildir.
 
 | Yedeğe geçiş, adım adım | Başlangıçta bağlantı |
 |---|---|
-| ![Yedek & Geçiş – kuru deneme](docs/ekran/is-izleme.png) | ![Giriş](docs/ekran/giris.png) |
+| ![Yedek & Geçiş - kuru deneme](docs/ekran/is-izleme.png) | ![Giriş](docs/ekran/giris.png) |
 | **Yedek & Geçiş** | **Ayarlar** |
 | ![Yedek & Geçiş](docs/ekran/yedek-gecis.png) | ![Ayarlar](docs/ekran/ayarlar.png) |
 
@@ -78,7 +78,7 @@ Kayıt yeri `%APPDATA%\SunucuKonsol\ayar.json`; elle düzenlemek isterseniz Bağ
 | `NetdataPort` | Netdata portu (iki uçta aynı) |
 | `PanelAdi`, `AnaEtiket`, `AnaAltEtiket`, `YedekEtiket`, `YedekAltEtiket` | Arayüzde görünen adlar |
 | `AnahtarOneki` | `~\.ssh` içinde listelenecek anahtarların ad öneki; boşsa `.pub` eşi olan tüm özel anahtarlar |
-| `Siteler` | `{ "Ad", "Adres" }` — yanıt süresi ölçülecek adresler (http/https) |
+| `Siteler` | `{ "Ad", "Adres" }`, yanıt süresi ölçülecek adresler (http/https) |
 | `Komutlar` | Sunucularda çalışacak **sabit** komutlar (aşağıda). Boş bırakılanın düğmesi pasif olur |
 | `Urunler` | Sürüm Yayınla'daki ürünler: `{ "Kod", "Ad", "Klasor" }`; boşsa ürün kodu elle yazılır |
 | `ImzaBetigi`, `ImzaAnahtari` | Sürüm imzalama betiği ve varsayılan anahtar dosyası |
@@ -120,7 +120,7 @@ Ayarlar → Uzak komutlar'a yazarsınız.
 ## Durum komutlarının sözleşmesi
 
 `Komutlar.Durum` ana sunucuda, `Komutlar.YedekDurum` yedek sunucuda çalışır. Çıktının **son JSON satırı** okunur
-(öncesindeki uyarı satırları yok sayılır). Tüm alanlar isteğe bağlıdır; olmayan "—" görünür.
+(öncesindeki uyarı satırları yok sayılır). Tüm alanlar isteğe bağlıdır; olmayan "-" görünür.
 
 Ana sunucu:
 

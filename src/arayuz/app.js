@@ -1,7 +1,8 @@
 'use strict';
-/* Sunucu Konsolu – arayüz. C# köprüsü: chrome.webview (KabukForm.cs). Sunucu metinleri yalnız textContent ile basılır. */
+// Sunucu Konsolu arayüzü. köprü: chrome.webview (KabukForm.cs)
+// sunucudan gelen metinler sadece textContent ile basılıyor
 
-// ------------------------------------------------------------------ köprü
+// --- köprü
 const kopru = window.chrome && window.chrome.webview;
 let sayac = 0;
 const bekleyen = new Map();
@@ -25,7 +26,7 @@ if (kopru) kopru.addEventListener('message', e => {
   } else yay(m.tur, m.veri);
 });
 
-// ------------------------------------------------------------------ yardımcılar
+// --- yardımcılar
 const $ = (s, k = document) => k.querySelector(s);
 function h(etiket, oz = {}, ...cocuklar) {
   const el = document.createElement(etiket);
@@ -87,7 +88,7 @@ function ikon(ad) {
   return s;
 }
 function yas(dk) {
-  if (dk == null) return '—';
+  if (dk == null) return '-';
   if (dk < 1) return 'az önce';
   if (dk < 60) return `${dk} dk önce`;
   if (dk < 2880) return `${Math.floor(dk / 60)} sa ${dk % 60 ? (dk % 60) + ' dk ' : ''}önce`;
@@ -152,10 +153,10 @@ function alan(etiket, icerik, ipucu) {
   return h('div', { class: 'alan' }, etiket ? h('label', { text: etiket }) : null, icerik, ipucu ? h('div', { class: 'ipucu', text: ipucu }) : null);
 }
 
-// ------------------------------------------------------------------ durum
+// --- durum
 const D = { ayar: {}, anahtarlar: [], baglanti: 'kapali', parolaVar: false, durum: null, durumHata: null, durumYukleniyor: false, siteler: null, is: null, aktif: 'genel' };
 
-// ------------------------------------------------------------------ modal
+// --- modal
 let modalAcik = false;
 function modal({ baslik, metin, ikonAd = 'parilti', tehlike, govde, onayMetni = 'Devam', onaySinif = 'birincil', onayKelime }) {
   return new Promise(coz => {
@@ -179,7 +180,7 @@ function modal({ baslik, metin, ikonAd = 'parilti', tehlike, govde, onayMetni = 
   });
 }
 
-// ------------------------------------------------------------------ giriş penceresi (açılışta)
+// --- giriş penceresi (açılışta)
 const Giris = { durum: null };
 function girisAc() {
   if (D.baglanti === 'bagli' || $('#modalZemin .giris-modal')) return;
@@ -227,7 +228,7 @@ function girisAc() {
   requestAnimationFrame(() => { zemin.classList.add('acik'); setTimeout(() => (anahtarlar.length ? p.girdi : dugmeEl).focus(), 250); });
 }
 
-// ------------------------------------------------------------------ iş çekmecesi (uzak komut / imza çıktısı)
+// --- iş çekmecesi (uzak komut / imza çıktısı)
 const Is = {
   el: null, kur() {
     this.el = $('#isCekmece');
@@ -283,7 +284,7 @@ const Is = {
     const son = D.is.adimlar.at(-1);
     if (son) { son.el.classList.remove('aktif'); son.el.classList.add(ok ? 'bitti' : 'hatali'); son.top.replaceChildren(ikon(ok ? 'tamam' : 'kapat')); son.top.querySelector('svg').style.cssText = 'width:13px;height:13px'; }
     const aciklama = { '-1': 'SSH başlatılamadı', '-2': 'zaman aşımı', '255': 'sunucuya bağlanılamadı (ağ, anahtar ya da parola)' }[kod];
-    this.satir(ok ? '— bitti (başarılı)' : `— bitti, çıkış kodu ${kod}${aciklama ? ' – ' + aciklama : ''}`);
+    this.satir(ok ? '- bitti (başarılı)' : `- bitti, çıkış kodu ${kod}${aciklama ? ' - ' + aciklama : ''}`);
     bildir(ok ? 'iyi' : 'hata', D.is.baslik, ok ? 'İşlem başarıyla tamamlandı.' : 'İşlem başarısız. Ayrıntı çıktıda.', 6000);
     $('#isCip').hidden = true;
     D.is.sonra?.(ok);
@@ -303,12 +304,12 @@ async function isCalistir(ad, onay, sonra) {
   } catch (e) { bildir('hata', 'Başlatılamadı', e.message); }
 }
 
-// ------------------------------------------------------------------ menü ve sayfalar
+// --- menü ve sayfalar
 const SAYFALAR = [
   { grup: 'İzleme' },
   { id: 'genel', ad: 'Genel Bakış', ikon: 'genel', alt: () => selam() },
   { id: 'yedek', ad: 'Yedek & Geçiş', ikon: 'kalkan', alt: () => 'Ana sunucu ⇄ yedek sunucu: eşitleme, devralma, geri dönüş' },
-  { id: 'sistem', ad: 'Sistem İzleme', ikon: 'nabiz', alt: () => 'Netdata – canlı sunucu metrikleri', gomulu: 'sistem' },
+  { id: 'sistem', ad: 'Sistem İzleme', ikon: 'nabiz', alt: () => 'Netdata - canlı sunucu metrikleri', gomulu: 'sistem' },
   { grup: 'Yönetim' },
   { id: 'baglanti', ad: 'Bağlantı', ikon: 'fis', alt: () => 'Güvenli SSH tüneli ve anahtarlar' },
   { id: 'yayin', ad: 'Sürüm Yayınla', ikon: 'roket', alt: () => 'Kurulum paketini imzala ve sunucuya gönder' },
@@ -318,7 +319,7 @@ const SAYFALAR = [
 function selam() {
   const s = new Date().getHours();
   const k = s < 6 ? 'İyi geceler' : s < 12 ? 'Günaydın' : s < 18 ? 'İyi günler' : 'İyi akşamlar';
-  return `${k}${D.kullanici ? ', ' + D.kullanici : ''} — tüm sistemler tek ekranda`;
+  return `${k}${D.kullanici ? ', ' + D.kullanici : ''}, tüm sistemler tek ekranda`;
 }
 const AYAR = {
   ana: () => (D.ayar.AnaEtiket || 'Ana sunucu') + (D.ayar.AnaAltEtiket ? ' · ' + D.ayar.AnaAltEtiket : ''),
@@ -354,7 +355,7 @@ function git(id) {
   gomuluGizle(); setTimeout(gomuluGuncelle, 430);
 }
 
-// ------------------------------------------------------------------ gömülü sayfalar (yönetim paneli / Netdata – yerel pencere üstte durur)
+// --- gömülü sayfalar (yönetim paneli / netdata - yerel pencere üstte durur)
 let sonGomulu = '';
 function gomuluGizle() { if (sonGomulu !== 'yok') { sonGomulu = 'yok'; cagir('gomulu', { hedef: null }).catch(() => { }); } }
 function gomuluGuncelle() {
@@ -386,7 +387,7 @@ function gomuluSayfa(el, hedef, adres, aciklama) {
   el.bosDurum();
 }
 
-// ------------------------------------------------------------------ GENEL BAKIŞ
+// --- genel bakiş
 const G = {};
 function genelKur(el) {
   G.serit = h('div', { class: 'serit mb' });
@@ -447,10 +448,10 @@ function genelDurum() {
   if (!d && D.durumHata === 'PAROLA') return { s: 'uyari', b: 'Önce bağlanın', a: 'Sunucu durumunu okumak için anahtar parolanızla bağlanın.', i: 'kilit', parola: true };
   if (!d) return D.durumHata ? { s: 'uyari', b: 'Durum okunamadı', a: D.durumHata, i: 'uyari' } : { s: '', b: 'Durum okunuyor…', a: 'İki sunucuya da SSH ile soruluyor', i: 'yukleniyor' };
   const y = d.yedek?.yedek_sunucu, kip = y?.kip, dns = y?.dns ? Object.values(y.dns) : [];
-  if (y?.bakim) return { s: 'uyari', b: 'Geçiş sürüyor — yedek sunucu bakımda', a: 'Veri aktarılırken siteler kısa süre bakım sayfası gösterebilir.', i: 'yukleniyor' };
+  if (y?.bakim) return { s: 'uyari', b: 'Geçiş sürüyor, yedek sunucu bakımda', a: 'Veri aktarılırken siteler kısa süre bakım sayfası gösterebilir.', i: 'yukleniyor' };
   if (kip === 'etkin') return { s: 'uyari', b: 'Canlı hizmet YEDEK sunucuda', a: 'Devralındı. Ana sunucu düzelince "Ana sunucuya geri dön" ile dönün.', i: 'kalkan' };
   if (dns.length && dns.some(x => x !== 'ana')) return { s: 'kotu', b: 'Dikkat: DNS karışık', a: Object.entries(y.dns).map(([k, v]) => `${k} → ${v}`).join(' · '), i: 'uyari' };
-  if (!d.ana) return { s: 'kotu', b: 'Ana sunucuya ulaşılamıyor', a: (d.anaHata || '') + ' — gerekirse Yedek & Geçiş\'ten yedeğe geçin.', i: 'uyari' };
+  if (!d.ana) return { s: 'kotu', b: 'Ana sunucuya ulaşılamıyor', a: (d.anaHata || '') + '. Gerekirse Yedek & Geçiş\'ten yedeğe geçin.', i: 'uyari' };
   if (kip === 'edilgin') {
     const son = y?.son_basari?.yas_dk;
     if (son > 45) return { s: 'uyari', b: `Yedek ${son} dakikadır eşitlenmedi`, a: 'Canlı hizmet ana sunucuda; eşitlemeyi denetleyin.', i: 'uyari' };
@@ -467,7 +468,7 @@ function seritCiz(el, sagda) {
   el.replaceChildren(ik, h('div', {}, h('b', { text: g.b }), h('span', { text: g.a })), h('div', { class: 'sag' }, ...ekler));
 }
 function dl(el, satirlar) {
-  el.replaceChildren(...satirlar.flatMap(([k, v, renk]) => [h('dt', { text: k }), h('dd', { text: v ?? '—', style: renk ? `color:var(--${renk})` : null })]));
+  el.replaceChildren(...satirlar.flatMap(([k, v, renk]) => [h('dt', { text: k }), h('dd', { text: v ?? '-', style: renk ? `color:var(--${renk})` : null })]));
 }
 function genelCiz() {
   if (!G.serit) return;
@@ -477,16 +478,16 @@ function genelCiz() {
   const yuk = D.durumYukleniyor && !d;
   for (const k of Object.values(G.kpi)) { k.deger.classList.toggle('iskelet', yuk); k.alt.classList.toggle('iskelet', yuk); }
   G.zaman.textContent = d?.zaman ? `güncellendi ${d.zaman}` : '';
-  if (!d) { if (!yuk) for (const k of Object.values(G.kpi)) { k.deger.textContent = '—'; k.alt.textContent = 'veri yok'; } return; }
+  if (!d) { if (!yuk) for (const k of Object.values(G.kpi)) { k.deger.textContent = '-'; k.alt.textContent = 'veri yok'; } return; }
 
   // KPI: gece yedeği
   const g = het?.gece_yedegi, gy = g?.son_bilgi?.yas_dk;
   if (g) {
-    if (gy != null && gy < 60) sayiyaSay(G.kpi.gece.deger, gy, 900, ' dk'); else G.kpi.gece.deger.textContent = gy == null ? '—' : `${Math.floor(gy / 60)} sa`;
+    if (gy != null && gy < 60) sayiyaSay(G.kpi.gece.deger, gy, 900, ' dk'); else G.kpi.gece.deger.textContent = gy == null ? '-' : `${Math.floor(gy / 60)} sa`;
     G.kpi.gece.alt.textContent = `${g.son_boyut_mb ?? '?'} MB · ${g.adet ?? '?'} kopya · ${/success|tamam/i.test(g.sonuc || '') ? 'başarılı' : (g.sonuc ?? '?')}`;
     G.kpi.gece.renk(gy != null && gy < 1560 && /tamam|ok|success|basar|başar/i.test(g.sonuc || 'tamam') ? 'yesil' : 'sari');
     G.kpi.gece.cubuk.firstChild.style.width = Math.max(4, 100 - Math.min(100, (gy || 0) / 14.4)) + '%';
-  } else { G.kpi.gece.deger.textContent = '—'; G.kpi.gece.alt.textContent = d.anaHata || 'veri yok'; G.kpi.gece.renk('kirmizi'); }
+  } else { G.kpi.gece.deger.textContent = '-'; G.kpi.gece.alt.textContent = d.anaHata || 'veri yok'; G.kpi.gece.renk('kirmizi'); }
   // KPI: eşitleme
   const es = ys?.son_basari?.yas_dk;
   if (ys) {
@@ -495,7 +496,7 @@ function genelCiz() {
     G.kpi.esitleme.renk(es == null ? 'sari' : es <= 20 ? 'yesil' : es <= 45 ? 'sari' : 'kirmizi');
     G.kpi.esitleme.cubuk.className = 'cubuk' + (es > 45 ? ' kirmizi' : es > 20 ? ' sari' : '');
     G.kpi.esitleme.cubuk.firstChild.style.width = Math.min(100, ((es ?? 0) / 15) * 100) + '%';
-  } else { G.kpi.esitleme.deger.textContent = '—'; G.kpi.esitleme.alt.textContent = d.yedekHata || 'ulaşılamıyor'; G.kpi.esitleme.renk('sari'); }
+  } else { G.kpi.esitleme.deger.textContent = '-'; G.kpi.esitleme.alt.textContent = d.yedekHata || 'ulaşılamıyor'; G.kpi.esitleme.renk('sari'); }
   // KPI: disk
   const disk = het?.disk;
   if (disk) {
@@ -505,14 +506,14 @@ function genelCiz() {
     G.kpi.disk.renk(p < 70 ? 'yesil' : p < 85 ? 'sari' : 'kirmizi');
     G.kpi.disk.cubuk.className = 'cubuk' + (p >= 85 ? ' kirmizi' : p >= 70 ? ' sari' : '');
     G.kpi.disk.cubuk.firstChild.style.width = p + '%';
-  } else { G.kpi.disk.deger.textContent = '—'; G.kpi.disk.alt.textContent = 'okunamadı'; G.kpi.disk.renk('kirmizi'); }
+  } else { G.kpi.disk.deger.textContent = '-'; G.kpi.disk.alt.textContent = 'okunamadı'; G.kpi.disk.renk('kirmizi'); }
   // KPI: yedek kip
   if (ys) {
     G.kpi.kip.deger.textContent = ys.bakim ? 'BAKIM' : (ys.kip || '?').toLocaleUpperCase('tr-TR');
     G.kpi.kip.alt.textContent = `${ys.db_sayisi ?? '?'} veritabanı · tünel ${ys.tunel_baglayici ?? 0} bağlayıcı`;
     G.kpi.kip.renk(ys.kip === 'edilgin' ? 'yesil' : 'sari');
     G.kpi.kip.cubuk.firstChild.style.width = (ys.tunel_baglayici > 0 ? 100 : 15) + '%';
-  } else { G.kpi.kip.deger.textContent = '—'; G.kpi.kip.alt.textContent = 'ulaşılamıyor'; G.kpi.kip.renk('sari'); }
+  } else { G.kpi.kip.deger.textContent = '-'; G.kpi.kip.alt.textContent = 'ulaşılamıyor'; G.kpi.kip.renk('sari'); }
 
   // topoloji
   const svg = G.topoloji;
@@ -532,18 +533,18 @@ function genelCiz() {
 
   dl(G.ana, het ? [
     ['Durum', 'çalışıyor', 'yesil'],
-    ['Son gece yedeği', g ? `${g.son ?? '—'} · ${yas(gy)}` : '—'],
-    ['Boyut / kopya', g ? `${g.son_boyut_mb ?? '?'} MB · ${g.adet ?? '?'} adet` : '—'],
-    ['Bütünlük', g?.butunluk === true ? 'doğrulandı (SHA256SUMS)' : g?.butunluk === false ? 'HATALI' : (g?.butunluk ?? '—'), g?.butunluk === false ? 'kirmizi' : g?.butunluk === true ? 'yesil' : null],
-    ['Zamanlayıcı', g ? `${g.zamanlayici ?? '?'}${g.sonraki ? ' · sonraki ' + g.sonraki : ''}` : '—'],
-    ['Disk', disk ? `%${disk.dolu_yuzde} dolu · ${disk.bos_gb} GB boş` : '—'],
-  ] : [['Durum', 'ULAŞILAMIYOR', 'kirmizi'], ['Ayrıntı', d.anaHata || '—']]);
+    ['Son gece yedeği', g ? `${g.son ?? '-'} · ${yas(gy)}` : '-'],
+    ['Boyut / kopya', g ? `${g.son_boyut_mb ?? '?'} MB · ${g.adet ?? '?'} adet` : '-'],
+    ['Bütünlük', g?.butunluk === true ? 'doğrulandı (SHA256SUMS)' : g?.butunluk === false ? 'HATALI' : (g?.butunluk ?? '-'), g?.butunluk === false ? 'kirmizi' : g?.butunluk === true ? 'yesil' : null],
+    ['Zamanlayıcı', g ? `${g.zamanlayici ?? '?'}${g.sonraki ? ' · sonraki ' + g.sonraki : ''}` : '-'],
+    ['Disk', disk ? `%${disk.dolu_yuzde} dolu · ${disk.bos_gb} GB boş` : '-'],
+  ] : [['Durum', 'ULAŞILAMIYOR', 'kirmizi'], ['Ayrıntı', d.anaHata || '-']]);
   dl(G.yedek, ys ? [
     ['Kip', (ys.bakim ? 'BAKIM · ' : '') + (ys.kip || '?').toLocaleUpperCase('tr-TR'), ys.kip === 'edilgin' ? 'yesil' : 'sari'],
     ['Son eşitleme', yas(es) + (ys.son_hata && (!ys.son_basari || ys.son_hata.yas_dk < es) ? ' · son turda HATA' : '')],
-    ['Sonraki tur', ys.sonraki_tur || '—'],
-    ['Veritabanı', ys.db_sayisi ?? '—'],
-    ['Disk', d.yedek?.disk ? `%${d.yedek.disk.dolu_yuzde} dolu` : '—'],
+    ['Sonraki tur', ys.sonraki_tur || '-'],
+    ['Veritabanı', ys.db_sayisi ?? '-'],
+    ['Disk', d.yedek?.disk ? `%${d.yedek.disk.dolu_yuzde} dolu` : '-'],
   ] : [['Durum', 'ULAŞILAMIYOR', 'sari'], ['Ayrıntı', d.yedekHata || 'Yedek sunucuya ulaşılamadı']]);
   const cipler = [];
   if (ys) {
@@ -575,7 +576,7 @@ function sitelerCiz() {
   $('.menu-oge[data-id="genel"] .rozet').classList.toggle('var', kotu);
 }
 
-// ------------------------------------------------------------------ durum okuma
+// --- durum okuma
 let durumSozu = null;
 async function durumOku(sessiz, parola) {
   if (durumSozu) return durumSozu;
@@ -611,7 +612,7 @@ async function parolaIste() {
 async function sitelerOku() { try { D.siteler = await cagir('siteler'); } catch { } sitelerCiz(); }
 function tumunuCiz() { genelCiz(); yedekCiz(); }
 
-// ------------------------------------------------------------------ YEDEK & GEÇİŞ
+// --- yedek & geçi̇ş
 const Y = {};
 function yedekKur(el) {
   Y.serit = h('div', { class: 'serit mb' });
@@ -634,7 +635,7 @@ function yedekKur(el) {
     if (ok) isCalistir('geri', 'GERI AL');
   });
   const esitleD = dugme('Şimdi eşitle', 'oynat', 'birincil', () => isCalistir('esitle'));
-  const dKuru = dugme('Devral – kuru', 'deney', '', () => isCalistir('devralKuru')), gKuru = dugme('Geri dön – kuru', 'deney', '', () => isCalistir('geriKuru'));
+  const dKuru = dugme('Devral - kuru', 'deney', '', () => isCalistir('devralKuru')), gKuru = dugme('Geri dön - kuru', 'deney', '', () => isCalistir('geriKuru'));
   for (const [d, k] of [[esitleD, 'Esitle'], [dKuru, 'DevralKuru'], [gKuru, 'GeriKuru'], [devral, 'Devral'], [geri, 'Geri']])
     if (!AYAR.komut(k)) { d.disabled = true; d.title = `Ayarlar → Uzak komutlar: "${k}" tanımlı değil`; }
   el.append(h('div', { class: 'giris' },
@@ -668,11 +669,11 @@ function yedekCiz() {
     ['Son başarılı tur', yas(ys.son_basari?.yas_dk), (ys.son_basari?.yas_dk ?? 99) <= 20 ? 'yesil' : 'sari'],
     ['Son hata', ys.son_hata ? yas(ys.son_hata.yas_dk) : 'yok'],
     ['Şu an', ys.esitleme_calisiyor ? 'eşitleniyor…' : 'beklemede'],
-    ['Sonraki tur', ys.sonraki_tur || '—'],
+    ['Sonraki tur', ys.sonraki_tur || '-'],
   ] : [['Durum', D.durumYukleniyor ? 'okunuyor…' : (D.durum?.yedekHata || (D.durumHata === 'PAROLA' ? 'anahtar parolası gerekiyor' : D.durumHata) || 'bilinmiyor')]]);
 }
 
-// ------------------------------------------------------------------ BAĞLANTI
+// --- bağlanti
 const B = {};
 function baglantiKur(el) {
   B.radar = h('div', { class: 'radar' }, h('i', { class: 'cember' }), h('i', { class: 'cember' }), h('i', { class: 'cember' }), h('i', { class: 'tarama' }), h('span', { class: 'dalgalar' }, h('i'), h('i'), h('i')), h('div', { class: 'merkez' }, ikon('guc')));
@@ -713,7 +714,7 @@ function anahtarlariCiz() {
   if (!D.anahtarlar.length) { B.liste.replaceChildren(h('div', { class: 'bos', text: 'Bu bilgisayarda SSH anahtarı yok. "Yeni anahtar" ile oluşturun; açık anahtarı sunucu yöneticisine iletin.' })); return; }
   B.liste.replaceChildren(...D.anahtarlar.map(yol => {
     const ad = yol.split('\\').pop();
-    const kopyala = dugme('Açık anahtarı kopyala', 'kopya', 'hayalet', async e => { e.stopPropagation(); const ok = await cagir('anahtarKopyala', { yol }).then(() => true, () => false); bildir(ok ? 'iyi' : 'hata', ok ? 'Panoya kopyalandı' : 'Kopyalanamadı', ok ? `${ad}.pub – sunucu yöneticisine iletin` : ''); });
+    const kopyala = dugme('Açık anahtarı kopyala', 'kopya', 'hayalet', async e => { e.stopPropagation(); const ok = await cagir('anahtarKopyala', { yol }).then(() => true, () => false); bildir(ok ? 'iyi' : 'hata', ok ? 'Panoya kopyalandı' : 'Kopyalanamadı', ok ? `${ad}.pub - sunucu yöneticisine iletin` : ''); });
     const el = h('div', { class: 'anahtar-oge' + (yol === D.ayar.SshAnahtari ? ' secili' : ''), onclick: () => { D.ayar.SshAnahtari = yol; anahtarlariCiz(); } },
       h('div', { class: 'ikon' }, ikon('anahtar')), h('div', {}, h('b', { text: ad }), h('small', { text: yol })), kopyala);
     return el;
@@ -753,7 +754,7 @@ function baglantiCiz() {
   for (const s of Object.values(sayfaEl)) s.bosDurum?.();
 }
 
-// ------------------------------------------------------------------ SÜRÜM YAYINLA
+// --- sürüm yayinla
 const P = {};
 function yayinKur(el) {
   const urunler = (D.ayar.Urunler || []).map(u => [u.Kod, u.Ad || u.Kod]);
@@ -770,10 +771,10 @@ function yayinKur(el) {
   P.asgari = h('input', { class: 'girdi', placeholder: 'örn. 1.2.0 (isteğe bağlı)', spellcheck: 'false' });
   P.anahtar = h('input', { class: 'girdi', spellcheck: 'false', value: D.ayar.ImzaAnahtari || '' });
   P.parola = parolaGirdisi('imza anahtarının parolası');
-  P.sha = h('div', { class: 'sha', title: 'Kopyalamak için tıklayın', text: '—', onclick: () => { if (P.sha.dataset.v) { navigator.clipboard?.writeText(P.sha.dataset.v); bildir('iyi', 'SHA-256 kopyalandı'); } } });
-  P.rozet = h('span', { class: 'surum-rozet', text: '—' });
+  P.sha = h('div', { class: 'sha', title: 'Kopyalamak için tıklayın', text: '-', onclick: () => { if (P.sha.dataset.v) { navigator.clipboard?.writeText(P.sha.dataset.v); bildir('iyi', 'SHA-256 kopyalandı'); } } });
+  P.rozet = h('span', { class: 'surum-rozet', text: '-' });
   P.dugme = dugme('İmzala ve sunucuya gönder', 'roket', 'birincil buyuk tam', yayinTikla);
-  P.surum.oninput = () => P.rozet.textContent = P.surum.value || '—';
+  P.surum.oninput = () => P.rozet.textContent = P.surum.value || '-';
   el.append(h('div', { class: 'giris izgara-2', style: 'grid-template-columns: 1.2fr 1fr; align-items:start' },
     h('div', { class: 'kart' },
       h('h3', {}, ikon('dosya'), 'Paket'),
@@ -804,9 +805,9 @@ async function dosyaAyarla(yol) {
   try {
     const b = await cagir('yayinBilgi', { yol });
     if (P.dosya !== yol) return;
-    P.surum.value = b.surum || ''; P.rozet.textContent = b.surum || '—';
+    P.surum.value = b.surum || ''; P.rozet.textContent = b.surum || '-';
     P.dosyaAlt.textContent = `${(b.boyut / 1048576).toFixed(1)} MB · ${yol.substring(0, yol.lastIndexOf('\\'))}`;
-    P.sha.textContent = b.sha || '—'; P.sha.dataset.v = b.sha || '';
+    P.sha.textContent = b.sha || '-'; P.sha.dataset.v = b.sha || '';
   } catch (e) { P.sha.textContent = 'okunamadı: ' + e.message; }
   finally { P.sha.classList.remove('iskelet'); }
 }
@@ -835,15 +836,15 @@ async function yayinTikla() {
   finally { P.parola.girdi.value = ''; }
 }
 
-// ------------------------------------------------------------------ AYARLAR
+// --- ayarlar
 const A = {};
 const KOMUTLAR = [
   ['Durum', 'Ana sunucu durumu', 'Ana sunucuda; son satırı JSON (biçim: ornekler/konsol-durum.sh)', '/usr/local/sbin/konsol-durum'],
   ['YedekDurum', 'Yedek sunucu durumu', 'Yedek sunucuda; yedek_sunucu nesnesi', '/usr/local/sbin/konsol-durum --yedek'],
   ['Esitle', 'Şimdi eşitle', 'Yedek sunucuda; eşitlemeyi başlatır', 'systemctl start --no-block esitle.service'],
-  ['DevralKuru', 'Devral – kuru deneme', 'Yedek sunucuda; hiçbir şeyi değiştirmeden denetler', ''],
+  ['DevralKuru', 'Devral - kuru deneme', 'Yedek sunucuda; hiçbir şeyi değiştirmeden denetler', ''],
   ['Devral', 'Devral (yedeğe geç)', 'Yedek sunucuda; onay kelimesi DEVRAL ister', ''],
-  ['GeriKuru', 'Geri dön – kuru deneme', 'Ana sunucuda', ''],
+  ['GeriKuru', 'Geri dön - kuru deneme', 'Ana sunucuda', ''],
   ['Geri', 'Geri dön', 'Ana sunucuda; onay kelimesi GERI AL ister', ''],
 ];
 function girdi(deger, yer, tip) { return h('input', { class: 'girdi', value: deger ?? '', placeholder: yer || '', spellcheck: 'false', type: tip || 'text' }); }
@@ -957,14 +958,14 @@ async function ayarKaydet(dene) {
     yaz(`${ad}: durum komutu çalıştırılıyor…`);
     try {
       const r = await cagir('durumTek', { hedef: yedek ? 'yedek' : 'ana' });
-      if (r?.veri) yaz(`${ad}: TAMAM – ${JSON.stringify(r.veri).slice(0, 300)}`, 'iyi');
+      if (r?.veri) yaz(`${ad}: TAMAM - ${JSON.stringify(r.veri).slice(0, 300)}`, 'iyi');
       else yaz(`${ad}: ${r?.hata || 'yanıt yok'}`, 'hata');
     } catch (e) { yaz(`${ad}: ${e.message}`, 'hata'); }
   }
   if ((D.ayar.Siteler || []).length) { const s = await cagir('siteler').catch(() => []); for (const x of s || []) yaz(`${x.ad}: ${x.kod || 'yanıt yok'}${x.ms ? ' · ' + x.ms + ' ms' : ''}`, x.kod >= 200 && x.kod < 400 ? 'iyi' : 'hata'); }
 }
 
-// ------------------------------------------------------------------ kayıt
+// --- kayıt
 const KURUCU = {
   genel: genelKur, yedek: yedekKur, baglanti: baglantiKur, yayin: yayinKur, ayarlar: ayarlarKur,
   panel: el => gomuluSayfa(el, 'panel', () => `http://localhost:${D.ayar.PanelYerel || 18080}`, 'Panel internete kapalı tutulur; yalnız SSH tüneli üzerinden açılır.'),
@@ -1000,8 +1001,7 @@ async function basla() {
     if (!D.ayar.SshAnahtari && D.anahtarlar.length === 1) D.ayar.SshAnahtari = D.anahtarlar[0];
   } catch (e) { bildir('hata', 'Başlatılamadı', e.message); }
   menuKur();
-  // açılış: Genel Bakış + önünde giriş penceresi (parola tek yerde girilir)
-  // tanıtım kipi (yalnız köprü yokken, tarayıcıda): #sayfa=yedek&bagli=1&is=devralKuru
+    // tanıtım kipi (yalnız köprü yokken, tarayıcıda): #sayfa=yedek&bagli=1&is=devralKuru
   const demo = !kopru && location.hash.length > 1 ? new URLSearchParams(location.hash.slice(1)) : null;
   const ilk = !D.ayar.Sunucu;
   git(demo?.get('sayfa') || (ilk ? 'ayarlar' : 'genel')); baglantiCiz(); kilitCiz();
@@ -1020,7 +1020,7 @@ async function basla() {
 }
 basla();
 
-// ------------------------------------------------------------------ tarayıcı önizlemesi için örnek veri (köprü yokken)
+// --- tarayıcı önizlemesi için örnek veri (köprü yokken)
 function ornek(komut, v) {
   const gecikme = ms => new Promise(r => setTimeout(r, ms));
   const t = {
@@ -1033,10 +1033,10 @@ function ornek(komut, v) {
   };
   if (komut === 'is') {
     const isId = 'ornek'; setTimeout(async () => {
-      for (const s of ['== 1. Denetim', '  ✓ son eşitleme 6 dk önce', '  ✓ servisler çalışıyor', '== 2. Eşitleme durdurulur', '== 3. Uygulamalar açılır', '== 4. Yerel sağlık', '== 5. Trafik yedeğe çevrilir', '== KURU ÇALIŞMA – hiçbir şey değiştirilmedi']) { await gecikme(140); yay('isSatir', { isId, metin: s }); }
+      for (const s of ['== 1. Denetim', '  ✓ son eşitleme 6 dk önce', '  ✓ servisler çalışıyor', '== 2. Eşitleme durdurulur', '== 3. Uygulamalar açılır', '== 4. Yerel sağlık', '== 5. Trafik yedeğe çevrilir', '== KURU ÇALIŞMA - hiçbir şey değiştirilmedi']) { await gecikme(140); yay('isSatir', { isId, metin: s }); }
       yay('isBitti', { isId, kod: 0 });
     }, 300);
-    return gecikme(200).then(() => ({ isId, baslik: 'Devral – kuru deneme', hedef: 'Yedek sunucu', sunucu: '192.0.2.20' }));
+    return gecikme(200).then(() => ({ isId, baslik: 'Devral - kuru deneme', hedef: 'Yedek sunucu', sunucu: '192.0.2.20' }));
   }
   if (komut === 'ayarOku') return gecikme(150).then(() => ({ ...t.baslangic.ayar, Siteler: t.baslangic.ayar.Siteler.map(s => ({ Ad: s, Adres: 'https://' + s + '/' })), Urunler: [{ Kod: 'masaustu', Ad: 'Masaüstü', Klasor: 'C:\\Derleme\\cikti' }], Komutlar: { Durum: '/usr/local/sbin/konsol-durum', YedekDurum: '/usr/local/sbin/konsol-durum --yedek', Esitle: 'systemctl start --no-block esitle.service', DevralKuru: '', Devral: '', GeriKuru: '', Geri: '' }, ImzaBetigi: 'C:\\Derleme\\imzala.mjs' }));
   if (komut === 'ayarKaydet') return gecikme(300).then(() => t.baslangic);
