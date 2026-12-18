@@ -182,7 +182,6 @@ devralır; betiğin çağırdığı `ssh`/`scp` parolayı oradan alır. Çıkı�
 - SSH girişi yalnız **anahtarla**. Parolayla giriş bilinçli olarak desteklenmiyor; anahtarı konsol oluşturur.
 - Yedek ve geçiş işlerinin kendisi (eşitleme, devralma, geri dönüş) ortama özgüdür ve bu depoda yoktur.
 - Arayüz Türkçedir.
-- Kendi kullanımım için yazıldı; hata bildirimlerine bakarım ama destek sözü vermiyorum.
 
 ## Lisans
 
